@@ -2,7 +2,6 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <!-- Optimisations pour mobile -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,19 +12,19 @@
             padding: 20px; 
             background: #f2f2f7; 
             margin: 0;
-            padding-top: 40px; /* Espace pour l'encoche de l'iPhone */
+            padding-top: 40px;
         }
         h2 { text-align: center; margin-bottom: 25px; }
         input { 
             width: 100%; 
             padding: 15px; 
             margin: 10px 0; 
-            font-size: 22px; /* Plus grand pour le mobile */
+            font-size: 22px; 
             border-radius: 12px; 
             border: 1px solid #c7c7cc; 
             box-sizing: border-box; 
             background: white;
-            text-align: right; /* Plus naturel pour les prix */
+            text-align: right; 
         }
         .btn-container { display: flex; gap: 10px; margin-top: 15px; }
         button { 
@@ -44,7 +43,7 @@
         
         #resultat { 
             margin-top: 25px; 
-            font-size: 18px; 
+            font-size: 20px; 
             line-height: 1.6; 
             background: white; 
             padding: 20px; 
@@ -58,7 +57,6 @@
 
     <h2>Rendu de Monnaie</h2>
     
-    <!-- inputmode="decimal" force le clavier numérique sur iPhone -->
     <input type="number" id="due" placeholder="Somme due (€)" step="0.01" inputmode="decimal">
     <input type="number" id="donne" placeholder="Somme donnée (€)" step="0.01" inputmode="decimal">
     
@@ -79,7 +77,6 @@
             
             let resultatDiv = document.getElementById('resultat');
 
-            // Si rien n'est saisi, on ne fait rien
             if (due === 0 && donne === 0) return;
 
             if (aRendreNet < 0) {
@@ -102,9 +99,9 @@
             for (let piece of monnaies) {
                 let quantite = Math.floor(aRendre / piece);
                 if (quantite > 0) {
-                    let type = piece >= 500 ? "Billet" : "Pièce";
-                    let valeur = piece >= 100 ? (piece / 100) + " €" : piece + " cts";
-                    details += `<strong>${quantite}</strong> x ${type} de ${valeur}<br>`;
+                    // Formatage simplifié : les euros ronds (ex: 2€) ou les centimes (ex: 0.50€)
+                    let valeurAffichage = piece >= 100 ? (piece / 100) + "€" : (piece / 100).toFixed(2) + "€";
+                    details += `<strong>${quantite}</strong> x ${valeurAffichage}<br>`;
                     aRendre -= quantite * piece;
                 }
             }
@@ -115,8 +112,6 @@
             document.getElementById('due').value = '';
             document.getElementById('donne').value = '';
             document.getElementById('resultat').innerHTML = '<em>Entrez les montants ci-dessus pour calculer.</em>';
-            
-            // Remet le focus sur le premier champ (peut nécessiter un clic sur certains navigateurs mobiles)
             document.getElementById('due').focus();
         }
     </script>
