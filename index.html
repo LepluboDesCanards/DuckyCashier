@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Optimisations pour mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Caisse Rapide</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            padding: 20px; 
+            background: #f2f2f7; 
+            margin: 0;
+            padding-top: 40px; /* Espace pour l'encoche de l'iPhone */
+        }
+        h2 { text-align: center; margin-bottom: 25px; }
+        input { 
+            width: 100%; 
+            padding: 15px; 
+            margin: 10px 0; 
+            font-size: 22px; /* Plus grand pour le mobile */
+            border-radius: 12px; 
+            border: 1px solid #c7c7cc; 
+            box-sizing: border-box; 
+            background: white;
+            text-align: right; /* Plus naturel pour les prix */
+        }
+        .btn-container { display: flex; gap: 10px; margin-top: 15px; }
+        button { 
+            flex: 1;
+            padding: 18px; 
+            font-size: 18px; 
+            font-weight: bold;
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer;
+        }
+        .btn-calculer { background: #007aff; color: white; }
+        .btn-calculer:active { background: #005ecb; }
+        .btn-effacer { background: #e5e5ea; color: #ff3b30; }
+        .btn-effacer:active { background: #d1d1d6; }
+        
+        #resultat { 
+            margin-top: 25px; 
+            font-size: 18px; 
+            line-height: 1.6; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Rendu de Monnaie</h2>
+    
+    <!-- inputmode="decimal" force le clavier numérique sur iPhone -->
+    <input type="number" id="due" placeholder="Somme due (€)" step="0.01" inputmode="decimal">
+    <input type="number" id="donne" placeholder="Somme donnée (€)" step="0.01" inputmode="decimal">
+    
+    <div class="btn-container">
+        <button class="btn-effacer" onclick="effacerTout()">Effacer</button>
+        <button class="btn-calculer" onclick="calculerMonnaie()">Calculer</button>
+    </div>
+
+    <div id="resultat"><em>Entrez les montants ci-dessus pour calculer.</em></div>
+
+    <script>
+        function calculerMonnaie() {
+            let due = parseFloat(document.getElementById('due').value) || 0;
+            let donne = parseFloat(document.getElementById('donne').value) || 0;
+            
+            let aRendreNet = Math.round((donne - due) * 100);
+            let aRendre = Math.round(aRendreNet / 5) * 5;
+            
+            let resultatDiv = document.getElementById('resultat');
+
+            // Si rien n'est saisi, on ne fait rien
+            if (due === 0 && donne === 0) return;
+
+            if (aRendreNet < 0) {
+                resultatDiv.innerHTML = "<strong style='color: #ff3b30;'>Erreur : Il manque de l'argent !</strong>";
+                return;
+            } else if (aRendre === 0) {
+                resultatDiv.innerHTML = "<strong style='color: #34c759;'>Le compte est bon.</strong>";
+                return;
+            }
+
+            let monnaies = [2000, 1000, 500, 200, 100, 50, 20, 10, 5];
+            
+            let details = `<strong style="font-size: 22px;">À rendre : ${(aRendre / 100).toFixed(2)} €</strong>`;
+            
+            if (aRendre !== aRendreNet) {
+                details += `<br><small style="color: #8e8e93;">(Arrondi, exact : ${(aRendreNet / 100).toFixed(2)} €)</small>`;
+            }
+            details += `<hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">`;
+
+            for (let piece of monnaies) {
+                let quantite = Math.floor(aRendre / piece);
+                if (quantite > 0) {
+                    let type = piece >= 500 ? "Billet" : "Pièce";
+                    let valeur = piece >= 100 ? (piece / 100) + " €" : piece + " cts";
+                    details += `<strong>${quantite}</strong> x ${type} de ${valeur}<br>`;
+                    aRendre -= quantite * piece;
+                }
+            }
+            resultatDiv.innerHTML = details;
+        }
+
+        function effacerTout() {
+            document.getElementById('due').value = '';
+            document.getElementById('donne').value = '';
+            document.getElementById('resultat').innerHTML = '<em>Entrez les montants ci-dessus pour calculer.</em>';
+            
+            // Remet le focus sur le premier champ (peut nécessiter un clic sur certains navigateurs mobiles)
+            document.getElementById('due').focus();
+        }
+    </script>
+</body>
+</html>
